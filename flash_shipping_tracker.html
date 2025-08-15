@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>FLASH SHIPPING – Track & Trace</title>
+<style>
+  :root{
+    --yellow:#FFD400;
+    --yellow-dark:#ffbf00;
+    --black:#000000;
+    --card:#111111;
+    --ink:#0a0a0a;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;
+    font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+    background: var(--black);
+    color:#f7f7f7;
+  }
+  /* Header */
+  .topbar{
+    background: var(--yellow);
+    color: var(--black);
+    border-bottom: 3px solid #000;
+  }
+  .topbar .wrap{
+    max-width: 1100px;
+    margin: 0 auto;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding: 14px 16px;
+    gap:12px;
+  }
+  .brand{
+    display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:.5px;
+  }
+  .brand .logo{
+    width:34px;height:34px;border-radius:8px;background:#000;display:flex;align-items:center;justify-content:center;color:var(--yellow);
+    box-shadow:0 2px 8px rgba(0,0,0,.25);
+    font-size:18px;
+  }
+  .brand span{font-size:18px}
+  nav a{
+    color:#000;
+    text-decoration:none;
+    font-weight:700;
+    padding:10px 12px;
+    border-radius:10px;
+  }
+  nav a:hover{background:#000;color:var(--yellow)}
+  /* Hero / search */
+  .hero{
+    max-width: 980px;
+    margin: 32px auto;
+    padding: 0 16px;
+  }
+  .card{
+    background: var(--card);
+    border: 2px solid var(--yellow);
+    border-radius: 14px;
+    box-shadow: 0 10px 30px rgba(0,0,0,.5);
+    padding: 22px;
+  }
+  .card h1{
+    margin:0 0 8px;
+    font-size: 28px;
+    letter-spacing: 1px;
+    color: var(--yellow);
+    text-transform: uppercase;
+  }
+  .sub{
+    margin:0 0 18px;
+    color:#d6d6d6;
+    font-size:14px;
+  }
+  .searchbar{
+    display:flex;gap:10px;flex-wrap:wrap;
+  }
+  .searchbar input{
+    flex:1 1 360px;
+    min-width: 220px;
+    background:#000;
+    color:var(--yellow);
+    border:2px solid var(--yellow);
+    border-radius:10px;
+    padding:14px 14px;
+    font-size:16px;
+    outline:none;
+  }
+  .searchbar input::placeholder{color:#c9a700}
+  .btn{
+    background: var(--yellow);
+    color:#000;
+    border:none;
+    border-radius:10px;
+    font-weight:800;
+    padding:14px 18px;
+    cursor:pointer;
+    transition: transform .04s ease, background .2s ease;
+  }
+  .btn:active{transform:translateY(1px)}
+  .btn:hover{background:var(--yellow-dark)}
+  /* Result table */
+  .results{
+    margin-top: 18px;
+    overflow-x:auto;
+  }
+  table{
+    width:100%;
+    border-collapse: collapse;
+    background:#0f0f0f;
+    border:1px solid #2a2a2a;
+  }
+  th, td{
+    padding:12px 10px;
+    border-bottom:1px solid #1e1e1e;
+    text-align:left;
+    white-space:nowrap;
+  }
+  th{
+    background:#1a1a1a;
+    color:var(--yellow);
+    position:sticky;
+    top:0;
+    z-index:1;
+  }
+  tr:hover td{background:#131313}
+  .muted{color:#bbbbbb}
+  .status-pill{
+    display:inline-block;
+    padding:6px 10px;
+    border-radius:999px;
+    background:#1d1d1d;
+    border:1px solid var(--yellow);
+    color:var(--yellow);
+    font-weight:700;
+    font-size: 12px;
+    letter-spacing:.3px;
+    text-transform:uppercase;
+  }
+  .notice{
+    margin-top:12px;
+    font-size:12px;
+    color:#bdbdbd;
+  }
+  .error{
+    margin-top:14px;
+    padding:12px;
+    border:1px solid #ff5a5a;
+    background:#240b0b;
+    color:#ffb4b4;
+    border-radius:10px;
+    display:none;
+  }
+  footer{
+    margin: 36px 0 24px;
+    text-align:center;
+    color:#9b9b9b;
+    font-size:12px;
+  }
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap">
+      <div class="brand">
+        <div class="logo">⚡</div>
+        <span>FLASH SHIPPING</span>
+      </div>
+      <nav>
+        <a href="#" aria-label="Track & Trace">Track &amp; Trace</a>
+        <a href="#" aria-label="Shipping Rates">Shipping Rates</a>
+        <a href="#" aria-label="Contact Us">Contact Us</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="hero">
+    <section class="card">
+      <h1>Track &amp; Trace</h1>
+      <p class="sub">Enter your tracking number (e.g., <strong>FCB008603578</strong>) to view the latest updates.</p>
+
+      <div class="searchbar">
+        <input id="trackingInput" type="text" inputmode="latin" pattern="[A-Za-z0-9]+" placeholder="Enter your Tracking Number" autocomplete="off" />
+        <button id="trackBtn" class="btn">Track</button>
+      </div>
+      <div id="errorBox" class="error">Tracking number not found. Please check and try again.</div>
+
+      <div class="results" id="results" style="display:none;">
+        <table id="resultsTable" aria-label="Tracking results">
+          <thead>
+            <tr>
+              <th>Tracking No</th>
+              <th>Date</th>
+              <th>Time</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+        <div class="notice">Data updates live from FLASH SHIPPING tracking system.</div>
+      </div>
+    </section>
+  </main>
+
+  <footer>© <span id="year"></span> FLASH SHIPPING. All rights reserved.</footer>
+
+<script>
+  const csvUrl = 'https://docs.google.com/spreadsheets/d/1P-Fa-0gOWsiIQl3CGVw74RDv-yfzoT8kBkhrozuOf74/gviz/tq?tqx=out:csv';
+
+  // Minimal CSV parser that handles quotes and commas
+  function parseCSV(text){
+    const rows = [];
+    let cur = '', row = [], inQuotes = false;
+    for(let i=0;i<text.length;i++){
+      const c = text[i], n = text[i+1];
+      if (c === '"' && inQuotes && n === '"'){ // escaped quote
+        cur += '"'; i++;
+      } else if (c === '"'){
+        inQuotes = !inQuotes;
+      } else if (c === ',' && !inQuotes){
+        row.push(cur); cur='';
+      } else if ((c === '\\n' || c === '\\r') && !inQuotes){
+        if (c === '\\r' && n === '\\n'){ i++; }
+        row.push(cur); rows.push(row); row=[]; cur='';
+      } else {
+        cur += c;
+      }
+    }
+    if (cur.length>0 || row.length>0){ row.push(cur); rows.push(row); }
+    return rows;
+  }
+
+  // Safer line split that respects CRLF and final line
+  function splitRows(text){
+    return text.replace(/\\r\\n/g,'\\n').replace(/\\r/g,'\\n').split('\\n');
+  }
+
+  function parseCSVSimple(text){
+    // Use a robust approach: iterate per line and parse respecting quotes
+    const lines = splitRows(text);
+    const out = [];
+    for(const line of lines){
+      if(line.trim()==='') continue;
+      const row = [];
+      let cur='', inQ=false;
+      for(let i=0;i<line.length;i++){
+        const ch=line[i], nx=line[i+1];
+        if(ch==='\"'){
+          if(inQ && nx==='\"'){ cur+='\"'; i++; }
+          else inQ=!inQ;
+        }else if(ch===',' && !inQ){
+          row.push(cur.trim()); cur='';
+        }else{
+          cur+=ch;
+        }
+      }
+      row.push(cur.trim());
+      out.push(row);
+    }
+    return out;
+  }
+
+  async function fetchData(){
+    const res = await fetch(csvUrl, {cache:'no-store'});
+    if(!res.ok) throw new Error('Failed to load data');
+    const text = await res.text();
+    // Parse
+    const rows = parseCSVSimple(text);
+    return rows;
+  }
+
+  function renderRows(rows){
+    const tbody = document.querySelector('#resultsTable tbody');
+    tbody.innerHTML = '';
+    for(const r of rows){
+      const tr = document.createElement('tr');
+      tr.innerHTML = \`
+        <td>\${r[0] || ''}</td>
+        <td class="muted">\${r[1] || ''}</td>
+        <td class="muted">\${r[2] || ''}</td>
+        <td><span class="status-pill">\${r[3] || ''}</span></td>
+      \`;
+      tbody.appendChild(tr);
+    }
+    document.getElementById('results').style.display = rows.length ? 'block' : 'none';
+    document.getElementById('errorBox').style.display = rows.length ? 'none' : 'block';
+  }
+
+  function sortByDateTime(rows){
+    // assumes columns: 0=Tracking No,1=Date,2=Time,3=Status
+    return rows.sort((a,b)=>{
+      const ad = new Date(\`\${a[1]} \${a[2]}\`);
+      const bd = new Date(\`\${b[1]} \${b[2]}\`);
+      return bd - ad; // newest first
+    });
+  }
+
+  async function handleSearch(){
+    const q = document.getElementById('trackingInput').value.trim();
+    const errorBox = document.getElementById('errorBox');
+    errorBox.style.display = 'none';
+    document.getElementById('results').style.display = 'none';
+
+    if(!q){ errorBox.textContent = 'Please enter a tracking number.'; errorBox.style.display='block'; return; }
+
+    try{
+      const rows = await fetchData();
+      // Remove header if it exists (detect by first cell not matching FCB format)
+      const clean = rows.filter((r, idx)=>{
+        if(idx===0){
+          const cell = (r[0]||'').toUpperCase();
+          if(cell.includes('TRACK')) return false;
+        }
+        return true;
+      });
+      // Filter by tracking number (case-insensitive)
+      const matches = clean.filter(r => (r[0]||'').toString().trim().toLowerCase() === q.toLowerCase());
+      // Sort newest first by Date + Time
+      renderRows(sortByDateTime(matches));
+    }catch(e){
+      errorBox.textContent = 'Unable to load tracking info. Please try again later.';
+      errorBox.style.display = 'block';
+      console.error(e);
+    }
+  }
+
+  document.getElementById('trackBtn').addEventListener('click', handleSearch);
+  document.getElementById('trackingInput').addEventListener('keypress', (e)=>{
+    if(e.key==='Enter') handleSearch();
+  });
+  document.getElementById('year').textContent = new Date().getFullYear();
+</script>
+</body>
+</html>
